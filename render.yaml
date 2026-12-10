@@ -1,0 +1,12 @@
+# Render Blueprint: serves this folder as a static site (no build step).
+# Home page: /   Infosys case study: /infosys.html
+services:
+  - type: web
+    name: clevertize-b2b-microsite
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

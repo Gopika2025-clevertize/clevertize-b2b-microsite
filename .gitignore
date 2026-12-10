@@ -1,0 +1,8 @@
+# Earlier design versions kept locally only
+backup-*/
+
+# Local editor and assistant settings
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db

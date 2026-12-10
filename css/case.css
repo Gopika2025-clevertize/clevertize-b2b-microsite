@@ -1,0 +1,257 @@
+/* Case study, minimal.
+   White ground, navy ink, one red accent. The page is a single timeline:
+   a hairline runs down it, and the four stages of the event hang off that line. */
+
+.case-page { background: var(--white); color: var(--navy); }
+.case-page :focus-visible { outline-color: var(--navy); }
+.case-page .nav :focus-visible,
+.case-page .footer :focus-visible,
+.case-page .stage-inside :focus-visible { outline-color: var(--white); }
+.case-page .nav { background: var(--navy); color: var(--white); border: 0; border-radius: 4px; }
+.case-page .footer { color: var(--white); }
+.case-page a.nav-cta { text-decoration: none; }
+
+/* ---------- The timeline ---------- */
+.walk {
+  --label: 168px;
+  --gap: 64px;
+  position: relative; z-index: 0;
+  max-width: 1168px; margin-inline: auto;
+  padding: calc(var(--nav-h) + 72px) var(--gutter) 0;
+}
+.walk-line {
+  position: absolute; z-index: 1; pointer-events: none;
+  top: calc(var(--nav-h) + 72px); bottom: 0;
+  left: calc(var(--gutter) + var(--label) + var(--gap) / 2);
+  width: 1px; background: var(--cloud);
+}
+.walk-fill { position: absolute; inset: 0; background: var(--red); transform-origin: top; transform: scaleY(var(--p, 0)); }
+
+.stage {
+  position: relative;
+  display: grid; grid-template-columns: var(--label) minmax(0, 1fr); column-gap: var(--gap);
+  padding-bottom: 128px;
+}
+.stage-body { min-width: 0; }
+.stage-label {
+  position: sticky; z-index: 2; top: calc(var(--nav-h) + 40px);
+  align-self: start; justify-self: end; text-align: right;
+  font: 600 12px/18px var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--steel); transition: color 0.3s ease;
+}
+/* the marker rides the line with you */
+.stage-label::after {
+  content: ""; position: absolute; top: 5px; right: calc(var(--gap) / -2 - 5px);
+  width: 9px; height: 9px; background: var(--cloud); transition: background-color 0.3s ease;
+}
+.stage.is-current .stage-label { color: var(--navy); }
+.stage.is-current .stage-label::after, .stage.is-past .stage-label::after { background: var(--red); }
+
+/* ---------- Stage 1. Opening ---------- */
+.case-title { font: 300 clamp(36px, 5.4vw, 72px)/1.08 var(--slab); letter-spacing: -0.01em; max-width: 13em; }
+.case-deck { margin-top: 20px; font: 400 clamp(20px, 2.2vw, 30px)/1.3 var(--slab); color: var(--red); }
+.case-lead { margin-top: 20px; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; color: var(--slate); }
+
+.banner { margin-top: 56px; }
+.banner .slant-frame { aspect-ratio: 16 / 9; --cut: 56px; background: var(--cloud); }
+.banner img { width: 100%; height: 100%; object-fit: cover; }
+
+.block { margin-top: 88px; }
+.block-label { font: 600 20px/1.3 var(--sans); margin-bottom: 16px; }
+.brief-text { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.65; max-width: 40em; }
+
+.steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; border-top: 1px solid var(--navy); }
+.step { padding-top: 24px; display: grid; gap: 12px; align-content: start; }
+.step-num { font: 300 56px/1 var(--slab); color: var(--red); }
+.step p { font: 500 16px/1.6 var(--sans); max-width: 20em; }
+
+/* ---------- Step card: one navy card turning through the four steps ---------- */
+.stepcard {
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative; width: min(100%, 300px); aspect-ratio: 300 / 344;
+  display: grid; grid-template-rows: 1fr auto;
+  padding: 26px 28px 30px; border-radius: 16px;
+  background: var(--navy); color: var(--white); overflow: hidden;
+}
+.stepcard-slides { margin: 0; padding: 0; list-style: none; display: grid; position: relative; }
+.stepcard-slide { grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr; align-content: start; visibility: hidden; }
+.stepcard-slide.is-active, .stepcard-slide.is-leaving { visibility: visible; }
+.stepcard-num { display: block; overflow: hidden; font: 100 76px/1 var(--slab); color: var(--mist); padding-bottom: 4px; }
+.stepcard-num > span { display: block; }
+.stepcard-text { align-self: center; margin-top: 28px; font: 600 16px/1.45 var(--sans); max-width: 15em; }
+
+.stepcard-dots { display: flex; justify-content: center; gap: 4px; }
+.stepcard-dot {
+  position: relative; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.stepcard-dot::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+  border-radius: 3px; background: var(--white); opacity: 0.85;
+  transition: background-color 0.4s ease, width 0.5s var(--ease), margin 0.5s var(--ease);
+}
+.stepcard-dot[aria-current="true"]::before { background: var(--red); opacity: 1; }
+.stepcard :focus-visible { outline: 2px solid var(--white); outline-offset: 2px; border-radius: 4px; }
+
+/* the turn: the numeral rolls up out of its slot, the line slides after it */
+.motion .stepcard-slide .stepcard-num > span,
+.motion .stepcard-slide .stepcard-text { transition: transform 0.7s var(--ease), opacity 0.5s ease; }
+.motion .stepcard-slide .stepcard-text { transition-delay: 0.08s; }
+.motion .stepcard-slide:not(.is-active) .stepcard-num > span { transform: translateY(105%); }
+.motion .stepcard-slide:not(.is-active) .stepcard-text { transform: translateY(18px); opacity: 0; }
+.motion .stepcard-slide.is-leaving .stepcard-num > span { transform: translateY(-105%); transition-delay: 0s; }
+.motion .stepcard-slide.is-leaving .stepcard-text { transform: translateY(-18px); opacity: 0; transition-delay: 0s; }
+/* while the leaving slide clears, the arriving one waits a beat */
+.motion .stepcard-slide.is-active .stepcard-num > span { transition-delay: 0.18s; }
+.motion .stepcard-slide.is-active .stepcard-text { transition-delay: 0.28s; }
+/* the active dot is a timer: it stretches into a bar that fills while the step is up */
+.motion .stepcard-dot[aria-current="true"]::before { width: 18px; margin-left: -9px; }
+.stepcard-dot::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 5px; margin: -2.5px 0 0 -9px;
+  border-radius: 3px; background: var(--white); opacity: 0.55; transform-origin: left; transform: scaleX(0);
+}
+.motion .stepcard.is-playing .stepcard-dot[aria-current="true"]::after { animation: stepcard-timer var(--dwell, 3600ms) linear forwards; }
+.motion .stepcard.is-paused .stepcard-dot[aria-current="true"]::after { animation-play-state: paused; }
+@keyframes stepcard-timer { to { transform: scaleX(1); } }
+/* on entry the first numeral rolls up like the rest of the page */
+.motion .stepcard[data-reveal]:not(.is-in) .stepcard-slide.is-active .stepcard-num > span { transform: translateY(105%); }
+
+/* ---------- Stage 2. Outside the gate ---------- */
+.gate { position: relative; }
+.gate-arch { display: block; width: 100%; height: clamp(84px, 12vw, 150px); overflow: visible; }
+.gate-arch path {
+  fill: none; stroke: var(--navy); stroke-width: 1.5; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+}
+.gate-sign {
+  position: absolute; left: 50%; top: clamp(38px, 6vw, 78px); transform: translateX(-50%);
+  white-space: nowrap; padding-bottom: 8px; border-bottom: 2px solid var(--red);
+  font: 600 12px/18px var(--sans); letter-spacing: 0.22em;
+}
+/* the posts of the gate: you read the films on your way through */
+.films {
+  margin: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 40px;
+  padding: 40px clamp(20px, 4vw, 48px) 8px;
+  border-inline: 1.5px solid var(--navy);
+}
+.film-title { margin-top: 16px; font: 400 clamp(19px, 1.7vw, 23px)/1.35 var(--slab); }
+.film p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--slate); }
+
+.player {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0;
+  border: 0; border-radius: 0; background: var(--navy); overflow: hidden;
+}
+.player img, .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.player-play {
+  position: absolute; left: 50%; top: 50%; width: 60px; height: 44px; margin: -22px 0 0 -30px;
+  background: var(--red); clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  transition: background-color 0.2s ease;
+}
+.player-play::after {
+  content: ""; position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -5px;
+  border-left: 13px solid var(--white); border-block: 8px solid transparent;
+}
+.player:hover .player-play { background: var(--white); }
+.player:hover .player-play::after { border-left-color: var(--navy); }
+
+/* ---------- Stage 3. Inside the event: the one dark band ---------- */
+.stage-inside { color: var(--white); padding-block: 112px; margin-bottom: 128px; }
+.stage-inside::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+  left: 50%; width: 100vw; transform: translateX(-50%); background: var(--navy);
+}
+.stage-inside .stage-label { top: calc(var(--nav-h) + 40px); color: var(--mist); }
+.stage-inside.is-current .stage-label { color: var(--white); }
+.inside-step { font: 300 clamp(26px, 3.2vw, 44px)/1.22 var(--slab); max-width: 18em; }
+.closing { margin-top: 56px; display: grid; grid-template-columns: 7fr 5fr; gap: 40px; align-items: center; }
+.closing-frame { position: relative; aspect-ratio: 16 / 9; border: 1px dashed var(--mist); }
+.closing-title { font: 400 clamp(24px, 2.4vw, 32px)/1.25 var(--slab); margin-bottom: 12px; }
+.closing-copy p { color: var(--mist); line-height: 1.65; }
+
+/* ---------- Stage 4. After the event ---------- */
+.results-line { font: 300 clamp(30px, 4vw, 56px)/1.1 var(--slab); }
+.results { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.result { min-height: 168px; display: grid; align-content: end; padding: 20px; border: 1px dashed var(--steel); }
+.result span { font: 600 13px/18px var(--sans); color: var(--slate); }
+
+/* ---------- Previous / next ---------- */
+.case-nav { position: relative; z-index: 1; border-top: 1px solid var(--cloud); background: var(--white); }
+.case-nav-inner { max-width: 1168px; margin-inline: auto; padding: 48px var(--gutter); display: flex; justify-content: space-between; gap: 24px; }
+.case-nav-link { display: grid; gap: 8px; text-decoration: none; }
+.case-nav-next { text-align: right; }
+.case-nav-label { font: 600 12px/16px var(--sans); letter-spacing: 0.1em; color: var(--slate); }
+.case-nav-name { font: 400 clamp(22px, 2.4vw, 30px)/1.2 var(--slab); }
+.case-nav-link:hover .case-nav-name { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 8px; text-decoration-thickness: 2px; }
+
+/* ---------- Motion: one quiet rise, once ---------- */
+.js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0ms); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+.js .gate-sign[data-reveal] { transform: translate(-50%, 16px); }
+.js .gate-sign[data-reveal].is-in { transform: translateX(-50%); }
+.js .gate-arch[data-reveal] { opacity: 1; transform: none; }
+.js .gate-arch[data-reveal] path { stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.js .gate-arch[data-reveal].is-in path { stroke-dashoffset: 0; }
+
+/* ---------- Light motion: only when the visitor has not asked for less ---------- */
+/* Headline words rise out of their line. */
+.motion [data-words] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.motion [data-words] .w > span {
+  display: inline-block; transform: translateY(110%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i) * 55ms);
+}
+.motion [data-words].is-in .w > span { transform: none; }
+/* The closing line inks in as you read down. */
+.motion [data-ink] .w { transition: opacity 0.25s linear; }
+/* The banner drifts inside its frame. */
+.motion .banner img { height: 116%; will-change: transform; }
+/* The steps: the rule draws, the numerals roll up. */
+.steps { position: relative; border-top: 0; }
+.steps::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--navy); transform-origin: left; }
+.motion .steps[data-draw]::before { transform: scaleX(0); transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1); }
+.motion .steps[data-draw].is-in::before { transform: none; }
+.step-num { display: block; overflow: hidden; }
+.step-num > span { display: block; }
+.motion .step[data-reveal] .step-num > span { transform: translateY(100%); transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--d, 0ms) + 160ms); }
+.motion .step[data-reveal].is-in .step-num > span { transform: none; }
+/* The sign settles on its hangers. */
+.gate-sign { transform-origin: 50% -36px; }
+.motion .gate-sign.is-in { animation: settle 1.9s ease-out 0.55s; }
+@keyframes settle {
+  0%, 100% { transform: translateX(-50%) rotate(0); }
+  22% { transform: translateX(-50%) rotate(2.6deg); }
+  48% { transform: translateX(-50%) rotate(-1.6deg); }
+  74% { transform: translateX(-50%) rotate(0.7deg); }
+}
+/* Film stills ease closer under the pointer. */
+.player img { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.motion .player:hover img { transform: scale(1.04); }
+/* Result tiles tip up into place. */
+.results { perspective: 900px; }
+.motion .result[data-reveal] { transform: rotateX(-26deg) translateY(16px); transform-origin: 50% 100%; }
+.motion .result[data-reveal].is-in { transform: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .walk { padding-top: calc(var(--nav-h) + 40px); }
+  .walk-line { top: calc(var(--nav-h) + 40px); left: var(--gutter); }
+  .stage { display: block; padding-left: 28px; padding-bottom: 88px; }
+  .stage-label { position: relative; top: auto; display: inline-block; text-align: left; margin-bottom: 20px; }
+  .stage-label::after { right: auto; left: -32px; }
+  .stage-inside { padding-block: 72px; margin-bottom: 88px; }
+  .stage-inside .stage-label { top: auto; }
+  .banner { margin-top: 40px; }
+  .banner .slant-frame { --cut: 36px; }
+  .block { margin-top: 64px; }
+  .steps { grid-template-columns: 1fr; gap: 0; }
+  .step { padding-block: 24px; }
+  .step + .step { border-top: 1px solid var(--cloud); }
+  .films { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; }
+  .closing { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
+  .results { grid-template-columns: 1fr; }
+  .result { min-height: 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal], .js .gate-arch[data-reveal] path { transition: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+  .js .gate-sign[data-reveal] { transform: translateX(-50%); }
+  .stage-label, .stage-label::after, .player-play { transition: none; }
+}
