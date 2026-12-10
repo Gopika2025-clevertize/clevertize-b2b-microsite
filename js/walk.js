@@ -224,22 +224,33 @@ async function makeVenue() {
     scene.add(m); markers.push(m);
   }
 
-  /* Entrance (z 48): doorway, facade and the FWD2026 banner right above the door */
+  /* Entrance (z 48): a freestanding event arch. Two navy pylons with red light strips,
+     a deep header carrying the FWD2026 banner, a red light bar over the opening, and a
+     navy carpet leading in. No facade walls either side. */
   const bannerTex = new THREE.TextureLoader().load('assets/fwd2026-banner-03.jpg');
   bannerTex.colorSpace = THREE.SRGBColorSpace;
   bannerTex.anisotropy = 8;
   const BANNER_AR = 1039 / 341;
-  box(0.6, 7, 0.6, -3.5, 3.5, 48, lambert(C.navy), false);
-  box(0.6, 7, 0.6, 3.5, 3.5, 48, lambert(C.navy), false);
-  box(7.6, 0.5, 0.6, 0, 7.25, 48, lambert(C.navy), false);
-  box(16, 10.6, 0.5, -11.8, 5.3, 48);
-  box(16, 10.6, 0.5, 11.8, 5.3, 48);
-  box(7.6, 3.1, 0.5, 0, 9.05, 48);
-  // The banner sits on the facade just over the doorway, framed in navy
-  box(8.4, 8.4 / BANNER_AR + 0.3, 0.12, 0, 9.05, 48.3, lambert(C.navy), false);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.1, 8.1 / BANNER_AR), new THREE.MeshBasicMaterial({ map: bannerTex }));
-  sign.position.set(0, 9.05, 48.37);
+  const navyMat = lambert(C.navy);
+  const glowRed = new THREE.MeshBasicMaterial({ color: C.red });
+  const GZ = 47.6, PX = 4.7, PH = 7.6;
+  [-1, 1].forEach((sd) => {
+    box(1.1, PH, 1.2, sd * PX, PH / 2, GZ, navyMat, false);                 // pylon
+    box(1.5, 0.28, 1.6, sd * PX, 0.14, GZ, lambert(C.steel), false);        // plinth
+    box(0.07, PH - 0.9, 0.07, sd * (PX - 0.58), PH / 2 + 0.1, GZ + 0.56, glowRed, false); // inner light strip
+  });
+  const HW = 2 * PX + 1.1;                                                   // header spans both pylons
+  box(HW, 3.7, 1.2, 0, PH + 1.85, GZ, navyMat, false);
+  box(HW - 1.6, 0.09, 0.09, 0, PH - 0.12, GZ + 0.56, glowRed, false);       // light bar over the opening
+  const signW = HW - 0.5;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signW / BANNER_AR), new THREE.MeshBasicMaterial({ map: bannerTex }));
+  sign.position.set(0, PH + 1.85, GZ + 0.61);
   scene.add(sign);
+  // Carpet leading through the arch
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 20), lambert(C.navy));
+  carpet.rotation.x = -Math.PI / 2;
+  carpet.position.set(0, 0.006, 56);
+  scene.add(carpet);
 
   /* Corridor of questions (z 46 to 28) */
   box(0.3, 6, 18, -4.5, 3, 37);
@@ -472,7 +483,11 @@ async function makeVenue() {
       lookCurve.getPoint(t, camLook);
       if (camera.aspect > 1.1) {
         let slide = 0;
-        for (const k in SLIDE) slide += SLIDE[k] * smooth(0, 1, 1 - Math.abs(u - k) / 0.6);
+        // At the entrance, slide so the arch's left edge lands at ~64% of the screen width,
+        // clear of the headline whatever the window shape (arch is 5.25 either side, 22 away).
+        const halfW = 22 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+        const gateSlide = -5.25 - 0.28 * halfW;
+        for (const k in SLIDE) slide += (+k === 0 ? gateSlide : SLIDE[k]) * smooth(0, 1, 1 - Math.abs(u - k) / 0.6);
         camPos.x += slide; camLook.x += slide;
       }
       // On tall phone screens step back so whole screens and totems fit
